@@ -89,8 +89,20 @@ async function installDevExtensions(isDev_: boolean) {
 }
 
 // eslint-disable-next-line @typescript-eslint/no-misused-promises
-app.on('ready', () =>
-  installDevExtensions(isDev)
+app.on('ready', () => {
+  // Keep Hyper out of the Dock and app switcher while still allowing its
+  // normal terminal window to be displayed. `prohibited` works for Nook's
+  // passive overlay but suppresses regular BrowserWindow visibility here.
+  if (process.platform === 'darwin') {
+    app.setActivationPolicy('accessory');
+  }
+
+  return installDevExtensions(isDev)
+    .catch((err) => {
+      // DevTools are optional; a download failure must not prevent Hyper's
+      // window from opening in development.
+      console.error('Error while loading devtools extensions', err);
+    })
     .then(() => {
       function createWindow(
         fn?: (win: BrowserWindow) => void,
@@ -207,11 +219,8 @@ app.on('ready', () =>
         }
         void installCLI(false);
       }
-    })
-    .catch((err) => {
-      console.error('Error while loading devtools extensions', err);
-    })
-);
+    });
+});
 
 /**
  * Get last focused BrowserWindow or create new if none and callback

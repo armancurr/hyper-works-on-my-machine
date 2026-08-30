@@ -4,9 +4,9 @@
   "packageManager": "pnpm@10.33.0+sha512.10568bb4a6afb58c9eb3630da90cc9516417abebd3fabbe6739f0ae795728da1491e9db5a544c76ad8eb7570f5c4bb3d6c637b2cb41bfdcdb47fa823c8649319",
   "repository": "zeit/hyper",
   "scripts": {
-    "start": "echo 'please run `pnpm run dev` in one tab and then `pnpm run app` in another one'",
+    "start": "pnpm run dev",
     "app": "cross-env ELECTRONMON_LOGLEVEL=error electronmon target",
-    "dev": "concurrently -n \"Webpack,TypeScript\" -c \"cyan.bold,blue.bold\" \"webpack -w\" \"tsc --build -v --pretty --watch --preserveWatchOutput\" -k",
+    "dev": "concurrently -n \"Webpack,TypeScript,Electron\" -c \"cyan.bold,blue.bold,green.bold\" \"webpack -w\" \"tsc --build -v --pretty --watch --preserveWatchOutput\" \"pnpm run app\" -k",
     "build": "cross-env NODE_ENV=production webpack && tsc -b -v && cross-env BABEL_ENV=production babel target/renderer/bundle.js --out-file target/renderer/bundle.js --no-comments --minified",
     "lint": "eslint . --ext .js,.jsx,.ts,.tsx,.json",
     "test": "pnpm run lint && pnpm run test:unit",

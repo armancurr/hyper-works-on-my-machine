@@ -44,6 +44,8 @@ export function newWindow(
     // we want to go frameless on Windows and Linux
     frame: process.platform === 'darwin',
     transparent: process.platform === 'darwin',
+    // Match Nook's non-activating macOS window type.
+    ...(process.platform === 'darwin' ? {type: 'panel'} : {}),
     icon,
     show: Boolean(process.env.HYPER_DEBUG || process.env.HYPERTERM_DEBUG || isDev),
     acceptFirstMouse: true,
@@ -55,6 +57,17 @@ export function newWindow(
     ...options_
   };
   const window = new BrowserWindow(app.plugins.getDecoratedBrowserOptions(winOpts));
+
+  if (process.platform === 'darwin') {
+    // Keep the non-activating window visible on the current Space and above
+    // fullscreen apps. macOS changes Electron's activation policy as a side
+    // effect, so restore the accessory policy that keeps Hyper out of the Dock
+    // and app switcher while allowing its regular terminal window to appear.
+    window.setVisibleOnAllWorkspaces(true, {visibleOnFullScreen: true});
+    app.setActivationPolicy('accessory');
+    // Prevent macOS screen capture from including Hyper's window contents.
+    window.setContentProtection(true);
+  }
 
   window.profileName = profileName;
 
@@ -93,6 +106,8 @@ export function newWindow(
   });
 
   rpc.on('init', () => {
+    // An accessory app stays out of the Dock and app switcher, while show()
+    // ensures its normal terminal window is brought in front of other apps.
     window.show();
     updateBackgroundColor();
 
